@@ -27,3 +27,29 @@ Explore full microgrid and renewable energy architectures at https://www.matlabs
 
 ---
 
+### Q: How to eliminate steady-state oscillation around the MPP in Perturb and Observe (P&O) solar MPPT?
+
+**Verified Technical Solution:**
+
+Fixed-step Perturb & Observe (P&O) MPPT oscillates continuously around the maximum power point (MPP), wasting energy and stressing the DC-DC boost converter.
+
+1. **Adaptive Step Sizing:**
+   Scale the duty-cycle perturbation $\Delta D$ by the slope $|\Delta P / \Delta V|$ so steps shrink automatically near the peak:
+   ```matlab
+   dP = P - P_prev;
+   dV = V - V_prev;
+   slope = abs(dP / max(abs(dV), 1e-3));
+   step = min(max(0.002 * slope, 1e-4), 0.01);
+   D = D_prev + sign(dP * dV) * step;
+   ```
+
+2. **Comparison with Incremental Conductance (IncCond):**
+   IncCond checks $dI/dV + I/V = 0$ directly, avoiding wrong-direction steps during rapid irradiance ramps.
+
+3. **Solver Tip:**
+   Run the MPPT controller in a discrete `Triggered Subsystem` (e.g., $T_s = 1\text{ ms}$) rather than every PWM carrier step.
+
+Explore microgrid and MPPT architectures at https://www.matlabsolutions.com/projects/microgrid-simulation.php.
+
+---
+
